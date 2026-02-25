@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { FeedbackProvider } from './context/FeedbackContext';
+import { ToastProvider } from './context/ToastContext';
 import ProtectedRoute from './components/common/ProtectedRoute';
 
 import Login from './pages/Login';
@@ -25,6 +26,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <FeedbackProvider>
+          <ToastProvider>
           <Routes>
             {/* Public */}
             <Route path="/login" element={<Login />} />
@@ -66,6 +68,7 @@ export default function App() {
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
+          </ToastProvider>
         </FeedbackProvider>
       </AuthProvider>
     </BrowserRouter>

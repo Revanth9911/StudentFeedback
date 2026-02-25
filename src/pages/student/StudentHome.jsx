@@ -35,21 +35,39 @@ export default function StudentHome() {
 
       {/* Stats */}
       <div className="stats-grid">
-        <div className="stat-card">
+        <div className="stat-card orange">
           <div className="stat-icon orange">⏳</div>
-          <div><div className="stat-value">{pendingForms.length}</div><div className="stat-label">Pending Forms</div></div>
+          <div>
+            <div className="stat-value">{pendingForms.length}</div>
+            <div className="stat-label">Pending Forms</div>
+            <div className={`stat-trend ${pendingForms.length > 0 ? 'down' : 'flat'}`}>
+              {pendingForms.length > 0 ? '↓ Action needed' : '✓ All done'}
+            </div>
+          </div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card green">
           <div className="stat-icon green">✅</div>
-          <div><div className="stat-value">{completedForms.length}</div><div className="stat-label">Completed</div></div>
+          <div>
+            <div className="stat-value">{completedForms.length}</div>
+            <div className="stat-label">Completed</div>
+            <div className="stat-trend up">↑ Great work!</div>
+          </div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card purple">
           <div className="stat-icon purple">⭐</div>
-          <div><div className="stat-value">{avgMyRating}</div><div className="stat-label">My Avg Rating</div></div>
+          <div>
+            <div className="stat-value">{avgMyRating}</div>
+            <div className="stat-label">My Avg Rating</div>
+            <div className="stat-trend flat">— avg score</div>
+          </div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card blue">
           <div className="stat-icon blue">📝</div>
-          <div><div className="stat-value">{forms.filter(f => f.isActive).length}</div><div className="stat-label">Active Forms</div></div>
+          <div>
+            <div className="stat-value">{forms.filter(f => f.isActive).length}</div>
+            <div className="stat-label">Active Forms</div>
+            <div className="stat-trend up">↑ available now</div>
+          </div>
         </div>
       </div>
 

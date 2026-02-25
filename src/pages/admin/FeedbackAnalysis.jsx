@@ -43,6 +43,27 @@ export default function FeedbackAnalysis() {
   const typeColor = { course: '#4f46e5', instructor: '#059669', institution: '#d97706' };
   const typeLabel = { course: 'Course', instructor: 'Instructor', institution: 'Institution' };
 
+  const exportCSV = () => {
+    if (!selectedForm || formResponses.length === 0) return;
+    const ratingQs = selectedForm.questions.filter(q => q.type === 'rating');
+    const textQs = selectedForm.questions.filter(q => q.type === 'text');
+    const headers = ['Response #', 'Submitted At', ...ratingQs.map(q => q.text), ...textQs.map(q => q.text)];
+    const rows = formResponses.map((r, i) => [
+      i + 1,
+      r.submittedAt,
+      ...ratingQs.map(q => r.answers.find(a => a.qId === q.id)?.value ?? ''),
+      ...textQs.map(q => `"${(r.answers.find(a => a.qId === q.id)?.value ?? '').toString().replace(/"/g, '""')}"`),
+    ]);
+    const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${selectedForm.title.replace(/\s+/g, '_')}_responses.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   // Response trend (mock daily distribution)
   const trendData = formResponses.reduce((acc, r) => {
     const existing = acc.find(d => d.date === r.submittedAt);
@@ -66,36 +87,46 @@ export default function FeedbackAnalysis() {
             Analyze feedback responses and identify trends
           </div>
         </div>
-        <div style={{ minWidth: 280 }}>
-          <label className="form-label">Select Feedback Form</label>
-          <select
-            className="form-control"
-            value={selectedFormId || ''}
-            onChange={e => setSelectedFormId(Number(e.target.value))}
+        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+          <div style={{ minWidth: 280 }}>
+            <label className="form-label">Select Feedback Form</label>
+            <select
+              className="form-control"
+              value={selectedFormId || ''}
+              onChange={e => setSelectedFormId(Number(e.target.value))}
+            >
+              {forms.map(f => (
+                <option key={f.id} value={f.id}>{f.title}</option>
+              ))}
+            </select>
+          </div>
+          <button
+            className="btn btn-success"
+            onClick={exportCSV}
+            disabled={!selectedForm || formResponses.length === 0}
+            title="Export responses as CSV"
           >
-            {forms.map(f => (
-              <option key={f.id} value={f.id}>{f.title}</option>
-            ))}
-          </select>
+            ⬇ Export CSV
+          </button>
         </div>
       </div>
 
       {/* Global Stats */}
       <div className="stats-grid" style={{ marginBottom: 24 }}>
-        <div className="stat-card">
+        <div className="stat-card blue">
           <div className="stat-icon blue">📋</div>
           <div><div className="stat-value">{stats.totalForms}</div><div className="stat-label">Total Forms</div></div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card orange">
           <div className="stat-icon orange">📨</div>
           <div><div className="stat-value">{stats.totalResponses}</div><div className="stat-label">Total Responses</div></div>
         </div>
-        <div className="stat-card">
+        <div className="stat-card purple">
           <div className="stat-icon purple">⭐</div>
           <div><div className="stat-value">{stats.avgRating}</div><div className="stat-label">Overall Avg Rating</div></div>
         </div>
         {selectedForm && (
-          <div className="stat-card">
+          <div className="stat-card green">
             <div className="stat-icon green">📝</div>
             <div><div className="stat-value">{formResponses.length}</div><div className="stat-label">Responses (this form)</div></div>
           </div>

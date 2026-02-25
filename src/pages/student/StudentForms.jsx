@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFeedback } from '../../context/FeedbackContext';
 import { useAuth } from '../../context/AuthContext';
@@ -6,6 +7,8 @@ export default function StudentForms() {
   const { forms, courses, instructors, hasStudentResponded } = useFeedback();
   const { currentUser } = useAuth();
   const navigate = useNavigate();
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState('all');
 
   const activeForms = forms.filter(f => f.isActive);
 
@@ -19,9 +22,15 @@ export default function StudentForms() {
   const typeLabel = { course: 'Course', instructor: 'Instructor', institution: 'Institution' };
   const typeIcon = { course: '📚', instructor: '👨‍🏫', institution: '🏫' };
 
-  const pending = activeForms.filter(f => !hasStudentResponded(f.id, currentUser.id));
-  const completed = activeForms.filter(f => hasStudentResponded(f.id, currentUser.id));
-  const closed = forms.filter(f => !f.isActive);
+  const applyFilters = (list) => list.filter(f => {
+    const matchesSearch = !search || f.title.toLowerCase().includes(search.toLowerCase()) || getTargetName(f).toLowerCase().includes(search.toLowerCase());
+    const matchesType = typeFilter === 'all' || f.type === typeFilter;
+    return matchesSearch && matchesType;
+  });
+
+  const pending = applyFilters(activeForms.filter(f => !hasStudentResponded(f.id, currentUser.id)));
+  const completed = applyFilters(activeForms.filter(f => hasStudentResponded(f.id, currentUser.id)));
+  const closed = applyFilters(forms.filter(f => !f.isActive));
 
   const FormCard = ({ form }) => {
     const done = hasStudentResponded(form.id, currentUser.id);
@@ -72,6 +81,27 @@ export default function StudentForms() {
 
   return (
     <div>
+      {/* Search & Filter Bar */}
+      <div style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap', alignItems: 'center' }}>
+        <input
+          className="form-control"
+          placeholder="🔍 Search forms..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          style={{ flex: 1, minWidth: 200, maxWidth: 360 }}
+        />
+        <div style={{ display: 'flex', gap: 8 }}>
+          {['all', 'course', 'instructor', 'institution'].map(t => (
+            <button
+              key={t}
+              className={`btn btn-sm ${typeFilter === t ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setTypeFilter(t)}
+            >
+              {t === 'all' ? 'All' : typeIcon[t] + ' ' + typeLabel[t]}
+            </button>
+          ))}
+        </div>
+      </div>
       {pending.length > 0 && (
         <div style={{ marginBottom: 28 }}>
           <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12, color: 'var(--text-secondary)' }}>

@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useFeedback } from '../../context/FeedbackContext';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import StarRating from '../../components/common/StarRating';
 
 export default function FeedbackFormPage() {
   const { formId } = useParams();
   const { forms, courses, instructors, submitResponse, hasStudentResponded } = useFeedback();
   const { currentUser } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
 
   const form = forms.find(f => f.id === Number(formId));
@@ -87,6 +89,7 @@ export default function FeedbackFormPage() {
     }
     const formatted = form.questions.map(q => ({ qId: q.id, value: answers[q.id] ?? '' }));
     submitResponse(form.id, currentUser.id, formatted);
+    toast.success('Thank you! 🎉', 'Your feedback has been submitted successfully.');
     setSubmitted(true);
   };
 
