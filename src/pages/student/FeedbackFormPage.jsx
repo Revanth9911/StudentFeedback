@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useFeedback } from '../../context/FeedbackContext';
 import { useAuth } from '../../context/AuthContext';
@@ -17,6 +17,16 @@ export default function FeedbackFormPage() {
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
+  const [showReview, setShowReview] = useState(false);
+  const [startTime] = useState(Date.now());
+  const [timeSpent, setTimeSpent] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeSpent(Math.floor((Date.now() - startTime) / 1000));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [startTime]);
 
   if (!form) {
     return (
@@ -87,11 +97,18 @@ export default function FeedbackFormPage() {
       if (firstErrorQ >= 0) setCurrentQ(firstErrorQ);
       return;
     }
+    setShowReview(true);
+  };
+
+  const confirmSubmit = () => {
     const formatted = form.questions.map(q => ({ qId: q.id, value: answers[q.id] ?? '' }));
     submitResponse(form.id, currentUser.id, formatted);
     toast.success('Thank you! 🎉', 'Your feedback has been submitted successfully.');
     setSubmitted(true);
   };
+
+  const minutesSpent = Math.floor(timeSpent / 60);
+  const secondsSpent = timeSpent % 60;
 
   if (submitted) {
     return (
@@ -174,13 +191,19 @@ export default function FeedbackFormPage() {
               )}
             </div>
           ) : (
-            <textarea
-              className="form-control"
-              placeholder="Type your response here..."
-              rows={3}
-              value={answers[q.id] || ''}
-              onChange={e => setAnswer(q.id, e.target.value)}
-            />
+            <div>
+              <textarea
+                className="form-control"
+                placeholder="Type your response here..."
+                rows={3}
+                value={answers[q.id] || ''}
+                onChange={e => setAnswer(q.id, e.target.value)}
+              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 11, color: 'var(--text-muted)' }}>
+                <span>{answers[q.id]?.length || 0} characters</span>
+                {answers[q.id] && answers[q.id].length > 20 && <span style={{ color: 'var(--success)' }}>✓ Good amount of detail</span>}
+              </div>
+            </div>
           )}
 
           {errors[q.id] && <div className="form-error" style={{ marginTop: 8 }}>⚠ {errors[q.id]}</div>}
@@ -191,9 +214,74 @@ export default function FeedbackFormPage() {
       <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', padding: '8px 0 40px' }}>
         <button className="btn btn-secondary" onClick={() => navigate('/student/forms')}>Cancel</button>
         <button className="btn btn-primary btn-lg" onClick={handleSubmit}>
-          Submit Feedback 🚀
+          {Object.keys(answers).length < form.questions.length 
+            ? `Review & Submit (${Object.keys(answers).length}/${form.questions.length})` 
+            : 'Review & Submit 🚀'}
         </button>
       </div>
+
+      {/* Review Modal */}
+      {showReview && (
+        <div style={{
+          position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 300,
+          padding: 20
+        }}>
+          <div className="card" style={{ width: '100%', maxWidth: 600, maxHeight: '90vh', overflow: 'auto' }}>
+            <div style={{ fontSize: 32, marginBottom: 12 }}>📋</div>
+            <div style={{ fontSize: 20, fontWeight: 800, marginBottom: 6 }}>Review Your Feedback</div>
+            <div style={{ color: 'var(--text-muted)', marginBottom: 20 }}>
+              Please review your answers before submitting. This action cannot be undone.
+            </div>
+
+            {/* Summary */}
+            <div style={{ background: 'var(--surface-2)', borderRadius: 8, padding: 14, marginBottom: 20 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>Answered</div>
+                  <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--success)' }}>{Object.keys(answers).length}/{form.questions.length}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>Time Spent</div>
+                  <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--primary)' }}>{minutesSpent}m {secondsSpent}s</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Review Items */}
+            <div style={{ marginBottom: 20 }}>
+              {form.questions.map((q, i) => (
+                <div key={q.id} style={{ paddingBottom: 12, borderBottom: '1px solid var(--border)', marginBottom: 12 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6, color: 'var(--text-secondary)' }}>
+                    Q{i + 1}. {q.text}
+                  </div>
+                  <div style={{
+                    padding: 10, background: 'var(--surface-2)', borderRadius: 6, fontSize: 14,
+                    color: answers[q.id] ? 'var(--text-primary)' : 'var(--text-muted)',
+                    fontStyle: answers[q.id] ? 'normal' : 'italic'
+                  }}>
+                    {q.type === 'rating' && answers[q.id]
+                      ? `${['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][answers[q.id]]} (${answers[q.id]}/5) ${'⭐'.repeat(answers[q.id])}`
+                      : answers[q.id]
+                        ? `"${String(answers[q.id]).substring(0, 100)}${String(answers[q.id]).length > 100 ? '...' : ''}"`
+                        : '(No answer provided)'}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Actions */}
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setShowReview(false)}>
+                Back & Edit
+              </button>
+              <button className="btn btn-success" style={{ flex: 1 }} onClick={confirmSubmit}>
+                ✓ Confirm & Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

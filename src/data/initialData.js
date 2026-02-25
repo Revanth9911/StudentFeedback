@@ -11,6 +11,7 @@ export const COURSES = [
   { id: 3, name: 'Data Structures', code: 'CS301', instructorId: 3, department: 'Computer Science', credits: 4, semester: 'Spring 2026' },
   { id: 4, name: 'Machine Learning', code: 'CS401', instructorId: 2, department: 'Computer Science', credits: 3, semester: 'Spring 2026' },
   { id: 5, name: 'Physics Fundamentals', code: 'PHY101', instructorId: 4, department: 'Physics', credits: 4, semester: 'Spring 2026' },
+  { id: 6, name: 'Foundations of Software Application Development', code: 'FSAD', instructorId: 5, department: 'Computer Science', credits: 4, semester: 'Spring 2026' },
 ];
 
 export const INSTRUCTORS = [
@@ -18,9 +19,32 @@ export const INSTRUCTORS = [
   { id: 2, name: 'Prof. Anita Desai', department: 'Computer Science', email: 'a.desai@edu.com', courses: [2, 4] },
   { id: 3, name: 'Dr. Sanjay Mehta', department: 'Computer Science', email: 's.mehta@edu.com', courses: [3] },
   { id: 4, name: 'Prof. Kavitha Rao', department: 'Physics', email: 'k.rao@edu.com', courses: [5] },
+  { id: 5, name: 'Dr. Balajee R M', department: 'Computer Science', email: 'balajee.rm@edu.com', courses: [6] },
 ];
 
 export const INITIAL_FORMS = [
+  {
+    id: 4,
+    title: 'FSAD Course & Instructor Evaluation – Dr. Balajee R M',
+    description: 'Comprehensive feedback on the FSAD course content, teaching methodology, and learning outcomes.',
+    type: 'course',
+    targetId: 6,
+    isActive: true,
+    deadline: '2026-03-20',
+    createdAt: '2026-02-20',
+    questions: [
+      { id: 1, text: 'How would you rate the overall quality of the FSAD course?', type: 'rating', required: true },
+      { id: 2, text: 'Rate Dr. Balajee R M\'s teaching effectiveness and clarity.', type: 'rating', required: true },
+      { id: 3, text: 'How well did the course cover software application design principles?', type: 'rating', required: true },
+      { id: 4, text: 'Rate the practical relevance and industry alignment of the course content.', type: 'rating', required: true },
+      { id: 5, text: 'How effective were the assignments and projects for learning?', type: 'rating', required: true },
+      { id: 6, text: 'Rate the instructor\'s responsiveness to student doubts and queries.', type: 'rating', required: true },
+      { id: 7, text: 'Would you recommend this course to other students?', type: 'rating', required: true },
+      { id: 8, text: 'What was the most valuable concept or skill you learned?', type: 'text', required: false },
+      { id: 9, text: 'What improvements would you suggest for the course?', type: 'text', required: false },
+      { id: 10, text: 'Additional feedback or comments:', type: 'text', required: false },
+    ],
+  },
   {
     id: 1,
     title: 'Course Quality Evaluation – Spring 2026',
