@@ -7,6 +7,9 @@ import {
 } from 'recharts';
 import { useFeedback } from '../../context/FeedbackContext';
 import StarRating from '../../components/common/StarRating';
+import AdvancedAnalytics from '../../components/common/AdvancedAnalytics';
+import ResponseFilter from '../../components/common/ResponseFilter';
+import ResponseInsights from '../../components/common/ResponseInsights';
 
 const COLORS = ['#4f46e5', '#059669', '#d97706', '#dc2626', '#7c3aed'];
 
@@ -304,6 +307,24 @@ export default function FeedbackAnalysis() {
                   ))}
                 </div>
               )}
+
+              {/* Advanced Analytics Section */}
+              <div style={{ marginTop: 28, marginBottom: 20 }}>
+                <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 16, color: 'var(--text-primary)' }}>
+                  📊 Advanced Analytics & Insights
+                </div>
+                <AdvancedAnalytics formId={selectedFormId} />
+              </div>
+
+              {/* Response Insights Section */}
+              <div style={{ marginBottom: 20 }}>
+                <ResponseInsights formId={selectedFormId} />
+              </div>
+
+              {/* Response Filter & Export Section */}
+              <div style={{ marginBottom: 20 }}>
+                <ResponseFilter formId={selectedFormId} />
+              </div>
             </>
           )}
         </>

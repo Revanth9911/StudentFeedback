@@ -4,6 +4,7 @@ import { useFeedback } from '../../context/FeedbackContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import StarRating from '../../components/common/StarRating';
+import AdvancedQuestionTypes from '../../components/common/AdvancedQuestionTypes';
 
 export default function FeedbackFormPage() {
   const { formId } = useParams();
@@ -20,6 +21,7 @@ export default function FeedbackFormPage() {
   const [showReview, setShowReview] = useState(false);
   const [startTime] = useState(Date.now());
   const [timeSpent, setTimeSpent] = useState(0);
+  const [isAnonymous, setIsAnonymous] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -102,7 +104,7 @@ export default function FeedbackFormPage() {
 
   const confirmSubmit = () => {
     const formatted = form.questions.map(q => ({ qId: q.id, value: answers[q.id] ?? '' }));
-    submitResponse(form.id, currentUser.id, formatted);
+    submitResponse(form.id, currentUser.id, formatted, isAnonymous);
     toast.success('Thank you! 🎉', 'Your feedback has been submitted successfully.');
     setSubmitted(true);
   };
@@ -181,32 +183,14 @@ export default function FeedbackFormPage() {
             </div>
           </div>
 
-          {q.type === 'rating' ? (
-            <div>
-              <StarRating value={answers[q.id] || 0} onChange={v => setAnswer(q.id, v)} />
-              {answers[q.id] && (
-                <div style={{ marginTop: 8, fontSize: 13, color: 'var(--text-secondary)', fontWeight: 600 }}>
-                  {['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][answers[q.id]]} ({answers[q.id]}/5)
-                </div>
-              )}
-            </div>
-          ) : (
-            <div>
-              <textarea
-                className="form-control"
-                placeholder="Type your response here..."
-                rows={3}
-                value={answers[q.id] || ''}
-                onChange={e => setAnswer(q.id, e.target.value)}
-              />
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 11, color: 'var(--text-muted)' }}>
-                <span>{answers[q.id]?.length || 0} characters</span>
-                {answers[q.id] && answers[q.id].length > 20 && <span style={{ color: 'var(--success)' }}>✓ Good amount of detail</span>}
-              </div>
-            </div>
-          )}
-
-          {errors[q.id] && <div className="form-error" style={{ marginTop: 8 }}>⚠ {errors[q.id]}</div>}
+          <AdvancedQuestionTypes
+            question={q}
+            value={answers[q.id]}
+            onChange={(v) => setAnswer(q.id, v)}
+            isRequired={q.required}
+            showError={!!errors[q.id]}
+            errorMessage={errors[q.id]}
+          />
         </div>
       ))}
 
@@ -271,6 +255,20 @@ export default function FeedbackFormPage() {
             </div>
 
             {/* Actions */}
+            <div style={{ marginBottom: 16, background: 'var(--surface-2)', borderRadius: 8, padding: 12 }}>
+              {form.allowAnonymous && (
+                <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
+                  <input
+                    type="checkbox"
+                    checked={isAnonymous}
+                    onChange={(e) => setIsAnonymous(e.target.checked)}
+                    style={{ width: 16, height: 16, cursor: 'pointer' }}
+                  />
+                  <span>🔒 Submit anonymously</span>
+                </label>
+              )}
+            </div>
+
             <div style={{ display: 'flex', gap: 10 }}>
               <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setShowReview(false)}>
                 Back & Edit
